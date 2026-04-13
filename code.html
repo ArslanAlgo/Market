@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html class="dark scroll-smooth" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Market Mastery | Elite Multi-Asset Trading</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <!-- ApexCharts for Professional Tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Three.js for Hero 3D (Optimized) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3FFF8B", // Neon Green
+                        secondary: "#059669", // Deep Emerald
+                        background: "#040806", // Dark green-tinted black
+                        surface: "#0A120E", 
+                        "surface-light": "#111C16",
+                        success: "#10B981",
+                        danger: "#EF4444"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: transparent; color: #ffffff; overflow-x: hidden; }
+        
+        .glass-panel {
+            background: rgba(10, 18, 14, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(63, 255, 139, 0.08); 
+        }
+        .glass-card {
+            background: linear-gradient(180deg, rgba(17, 28, 22, 0.6) 0%, rgba(10, 18, 14, 0.8) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(63, 255, 139, 0.1);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #3FFF8B, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(150px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.1); }
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-glow { animation: glowPulse 8s ease-in-out infinite; }
+        .reveal { opacity: 0; animation: slideUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-ticker { animation: tickerScroll 30s linear infinite; }
+        
+        .serif-italic { font-family: 'Newsreader', serif; font-style: italic; }
+
+        @keyframes textGlowPulse {
+            0%, 100% { text-shadow: 0 0 10px rgba(63, 255, 139, 0.4); }
+            50% { text-shadow: 0 0 30px rgba(63, 255, 139, 0.8), 0 0 10px rgba(63, 255, 139, 0.5); }
+        }
+        .animate-text-glow { animation: textGlowPulse 4s ease-in-out infinite; }
+        @keyframes titleRise {
+            0% { opacity: 0; transform: translateY(34px) scale(0.96); filter: blur(8px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes shimmerSlide {
+            0% { transform: translateX(-120%); opacity: 0; }
+            30% { opacity: 0.9; }
+            100% { transform: translateX(140%); opacity: 0; }
+        }
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulseBeam {
+            0%, 100% { opacity: 0.3; transform: scaleX(0.95); }
+            50% { opacity: 0.75; transform: scaleX(1.05); }
+        }
+        @keyframes driftCard {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            50% { transform: translate3d(0, -12px, 0) rotate(-1.5deg); }
+        }
+        @keyframes dashMove {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -120; }
+        }
+        @keyframes dataFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Performant CSS Backgrounds */
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(63, 255, 139, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(63, 255, 139, 0.05) 1px, transparent 1px);
+        }
+        .bg-dots-pattern {
+            background-image: radial-gradient(rgba(63, 255, 139, 0.15) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .heatmap-table {
+            display: grid;
+            grid-template-columns: 76px repeat(12, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+        .heatmap-cell {
+            min-height: 44px;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0.5rem 0.25rem;
+        }
+        .heatmap-header {
+            color: #7c8a85;
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', monospace;
+            font-weight: 700;
+        }
+        .heatmap-year {
+            justify-content: flex-start;
+            padding-left: 0.75rem;
+            color: #f8fafc;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', monospace;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .heatmap-pending {
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(148, 163, 184, 0.45);
+            border-style: dashed;
+        }
+        .year-chip {
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(4, 8, 6, 0.55);
+            color: #cbd5e1;
+            border-radius: 999px;
+            padding: 0.85rem 1rem;
+            text-align: left;
+            transition: all 220ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        .year-chip:hover {
+            border-color: rgba(63, 255, 139, 0.35);
+            color: #ffffff;
+        }
+        .year-chip.active {
+            background: linear-gradient(135deg, rgba(63, 255, 139, 0.18), rgba(19, 234, 121, 0.08));
+            border-color: rgba(63, 255, 139, 0.55);
+            box-shadow: 0 0 30px rgba(63, 255, 139, 0.1);
+            color: #ffffff;
+        }
+        .hero-title-line {
+            display: inline-block;
+            opacity: 0;
+            animation: titleRise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .hero-title-line.delay-hero {
+            animation-delay: 180ms;
+        }
+        .hero-title-shell {
+            position: relative;
+            display: inline-block;
+            overflow: hidden;
+        }
+        .hero-title-shell::after {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 -20%;
+            width: 40%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            mix-blend-mode: screen;
+            animation: shimmerSlide 4.5s ease-in-out infinite;
+        }
+        .kinetic-visual {
+            position: relative;
+            min-height: 540px;
+            overflow: hidden;
+            animation: driftCard 8s ease-in-out infinite;
+        }
+        .kinetic-orbit {
+            position: absolute;
+            border: 1px solid rgba(63, 255, 139, 0.18);
+            border-radius: 9999px;
+            animation: orbitSpin 18s linear infinite;
+        }
+        .kinetic-orbit.reverse {
+            animation-direction: reverse;
+        }
+        .kinetic-core {
+            position: absolute;
+            inset: 22% 22%;
+            border-radius: 1.5rem;
+            background:
+                radial-gradient(circle at top, rgba(63,255,139,0.24), transparent 50%),
+                linear-gradient(160deg, rgba(255,255,255,0.06), rgba(63,255,139,0.03)),
+                rgba(6, 12, 9, 0.88);
+            border: 1px solid rgba(63, 255, 139, 0.16);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 0 60px rgba(63, 255, 139, 0.08);
+        }
+        .kinetic-header {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .kinetic-label {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+        .kinetic-title {
+            margin-top: 0.5rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+        .kinetic-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            border: 1px solid rgba(63, 255, 139, 0.2);
+            background: rgba(7, 15, 11, 0.75);
+            border-radius: 999px;
+            padding: 0.45rem 0.7rem;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #d1fae5;
+            white-space: nowrap;
+        }
+        .kinetic-status-dot {
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 999px;
+            background: #3FFF8B;
+            box-shadow: 0 0 12px rgba(63,255,139,0.75);
+        }
+        .kinetic-beam {
+            position: absolute;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(63,255,139,0.9), transparent);
+            animation: pulseBeam 3.2s ease-in-out infinite;
+        }
+        .kinetic-dash {
+            stroke-dasharray: 10 10;
+            animation: dashMove 6s linear infinite;
+        }
+        .data-pill {
+            border: 1px solid rgba(63,255,139,0.16);
+            background: rgba(8, 14, 11, 0.82);
+            border-radius: 0.9rem;
+            padding: 0.5rem 0.8rem;
+            color: #e2e8f0;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            animation: dataFloat 5s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(63,255,139,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .data-pill-value {
+            color: #3FFF8B;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .kinetic-metrics {
+            position: absolute;
+            left: 1.5rem;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        .kinetic-stat {
+            border-radius: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            background: rgba(4, 8, 6, 0.72);
+            padding: 0.9rem 1rem;
+        }
+        .kinetic-pill-grid {
+            position: absolute;
+            left: 1.5rem;
+            right: 1.5rem;
+            top: 6.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        .kinetic-pill-grid .data-pill:last-child {
+            grid-column: 1 / -1;
+        }
+        @media (max-width: 640px) {
+            .kinetic-core {
+                inset: 10% 6%;
+            }
+            .kinetic-header,
+            .kinetic-pill-grid,
+            .kinetic-metrics {
+                left: 1rem;
+                right: 1rem;
+            }
+            .kinetic-pill-grid,
+            .kinetic-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+        .terminal-widget {
+            min-height: 390px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="antialiased selection:bg-primary/30 selection:text-white relative">
+
+<!-- Background Ambient Lighting & 3D Animation -->
+<div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden h-screen w-screen bg-[#040806]">
+    <div class="glow-circle bg-primary/20 w-[600px] h-[600px] top-[-10%] left-[-10%] animate-glow"></div>
+    <div class="glow-circle bg-secondary/20 w-[700px] h-[700px] bottom-[10%] right-[-10%] animate-glow" style="animation-delay: -3s;"></div>
+    <!-- 3D Trading Background Container -->
+    <div id="tradingBgContainer" class="absolute inset-0 z-0 opacity-100 bg-transparent"></div>
+    <!-- Gradient Fade to keep text readable -->
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#040806]/40 to-[#040806] z-10"></div>
+</div>
+
+<!-- Navigation -->
+<header class="glass-panel sticky top-0 w-full z-50 border-b border-primary/10">
+    <div class="max-w-[1400px] mx-auto px-6 h-20 flex justify-between items-center">
+        <a href="#" class="flex items-center gap-3 cursor-pointer group">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center font-display font-bold space-x-1 shadow-[0_0_20px_rgba(63,255,139,0.3)]">
+                <span class="w-1.5 h-4 bg-background"></span>
+                <span class="w-1.5 h-6 bg-background"></span>
+                <span class="w-1.5 h-3 bg-background"></span>
+            </div>
+            <span class="font-display font-bold tracking-widest text-xl uppercase text-white">Market<span class="text-primary">Mastery</span></span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-8 font-sans text-sm font-medium text-gray-400">
+            <a href="#about" class="hover:text-primary transition-colors">About</a>
+            <a href="#services" class="hover:text-primary transition-colors">Services</a>
+            <a href="#performance" class="hover:text-primary transition-colors">Track Record</a>
+            <a href="#insights" class="hover:text-primary transition-colors text-white">Live Data</a>
+            <a href="#contact" class="hover:text-primary transition-colors">Contact</a>
+        </nav>
+        <div class="flex items-center">
+            <a href="#contact" class="bg-primary text-background px-6 py-2.5 rounded-sm font-mono text-sm font-bold hover:bg-white transition-all shadow-[0_0_15px_rgba(63,255,139,0.2)]">
+                Work With Us
+            </a>
+        </div>
+    </div>
+</header>
+
+    <!-- Fixed Full-Width Live Market Ticker Tape (BOTTOM) -->
+    <div class="fixed bottom-0 left-0 w-full bg-[#040806] border-t border-success/40 overflow-hidden flex whitespace-nowrap py-2 relative z-[100] shadow-[0_0_30px_rgba(16,185,129,0.2)]">
+        <div class="flex animate-ticker text-[10px] sm:text-xs font-mono font-bold tracking-widest text-gray-300 items-center">
+            <!-- First set (for infinite loop) -->
+            <span class="mx-6 text-white">BTC/USD <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">68,450.00 ▲ +1.5%</span></span>
+            <span class="mx-6 text-white">ETH/USD <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">3,720.50 ▲ +0.8%</span></span>
+            <span class="mx-6 text-white">XAU/USD <span class="text-danger ml-2 bg-danger/20 px-2 py-0.5 rounded">2,410.80 ▼ -0.2%</span></span>
+            <span class="mx-6 text-white">NDX <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">18,650.00 ▲ +1.2%</span></span>
+            <span class="mx-6 text-white">EUR/USD <span class="text-danger ml-2 bg-danger/20 px-2 py-0.5 rounded">1.0845 ▼ -0.1%</span></span>
+            <span class="mx-6 text-white">USOIL <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">84.20 ▲ +0.5%</span></span>
+            <!-- Second set duplicate -->
+            <span class="mx-6 text-white">BTC/USD <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">68,450.00 ▲ +1.5%</span></span>
+            <span class="mx-6 text-white">ETH/USD <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">3,720.50 ▲ +0.8%</span></span>
+            <span class="mx-6 text-white">XAU/USD <span class="text-danger ml-2 bg-danger/20 px-2 py-0.5 rounded">2,410.80 ▼ -0.2%</span></span>
+            <span class="mx-6 text-white">NDX <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">18,650.00 ▲ +1.2%</span></span>
+            <span class="mx-6 text-white">EUR/USD <span class="text-danger ml-2 bg-danger/20 px-2 py-0.5 rounded">1.0845 ▼ -0.1%</span></span>
+            <span class="mx-6 text-white">USOIL <span class="text-success ml-2 bg-success/20 px-2 py-0.5 rounded">84.20 ▲ +0.5%</span></span>
+        </div>
+    </div>
+
+    <!-- 1. Hero Section -->
+    <section class="min-h-[85vh] pt-20 pb-20 px-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+        
+        <!-- Unique Floating Trade Components (Upgraded) -->
+        <div class="hidden lg:flex absolute top-[22%] left-[8%] glass-card p-1 rounded-2xl border border-success/30 items-center animate-float shadow-[0_0_40px_rgba(16,185,129,0.2)] z-20 hover:scale-105 transition-transform">
+            <div class="bg-background/80 rounded-xl px-5 py-4 flex items-center justify-between gap-6 w-full h-full">
+                <div class="text-left">
+                    <div class="text-[10px] font-mono text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span> Active Position
+                    </div>
+                    <div class="font-bold text-sm text-white flex items-center gap-2">LONG XAU/USD <span class="text-gray-500 text-xs font-mono">@ 2380.4</span></div>
+                </div>
+                <div class="flex flex-col items-end">
+                    <div class="text-success font-mono font-bold text-sm">+12.4%</div>
+                    <svg class="w-12 h-4 mt-1" viewBox="0 0 50 15"><path d="M0,10 Q10,15 20,5 T40,10 L50,2" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="hidden lg:flex absolute top-[42%] right-[8%] glass-card p-1 rounded-2xl border border-primary/30 items-center animate-float shadow-[0_0_40px_rgba(63,255,139,0.2)] z-20 hover:scale-105 transition-transform" style="animation-delay: 1.5s;">
+            <div class="bg-background/80 rounded-xl px-5 py-4 flex items-center justify-between gap-6 w-full h-full">
+                <div class="text-left">
+                    <div class="text-[10px] font-mono text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> Active Position
+                    </div>
+                    <div class="font-bold text-sm text-white flex items-center gap-2">SHORT NDX <span class="text-gray-500 text-xs font-mono">@ 18450</span></div>
+                </div>
+                <div class="flex flex-col items-end">
+                    <div class="text-primary font-mono font-bold text-sm">+8.2%</div>
+                    <svg class="w-12 h-4 mt-1" viewBox="0 0 50 15"><path d="M0,15 Q10,5 20,10 T40,2 L50,8" fill="none" stroke="#3FFF8B" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Hero Content -->
+        <div class="max-w-5xl mx-auto z-10 w-full reveal relative mt-10">
+            <div class="inline-flex items-center gap-2 glass-panel px-5 py-2 rounded-full mb-10 border border-primary/30 shadow-[0_0_20px_rgba(63,255,139,0.2)]">
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#3FFF8B]"></span>
+                <span class="text-xs font-mono font-bold tracking-widest text-primary uppercase">Institutional Data Models</span>
+            </div>
+            
+            <h1 class="font-display text-5xl md:text-7xl lg:text-[100px] font-extrabold leading-[1] tracking-tight mb-8 text-white relative">
+                <span class="hero-title-shell">
+                    <span class="hero-title-line">Systematic</span>
+                </span><br/>
+                <span class="hero-title-shell block mt-2">
+                    <span class="hero-title-line delay-hero serif-italic font-light text-[1.1em] text-gradient drop-shadow-[0_0_50px_rgba(63,255,139,0.4)]">Architecture.</span>
+                </span>
+            </h1>
+            
+            <p class="font-sans text-gray-300 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-12 border-l-2 border-primary/50 pl-6 text-left md:text-center md:border-l-0 md:pl-0">
+                Harnessing deep price-action frameworks, liquidity dynamics, and algorithmic risk management to exploit asymmetric opportunities across global markets.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mt-6">
+                <a href="#performance" class="relative w-full sm:w-auto p-[2px] rounded-sm group overflow-hidden">
+                    <span class="absolute inset-0 bg-gradient-to-r from-primary via-white to-secondary opacity-70 group-hover:opacity-100 transition-opacity duration-300"></span>
+                    <div class="relative bg-background px-10 py-4 font-mono text-sm font-bold tracking-widest uppercase text-primary group-hover:bg-primary group-hover:text-background transition-all duration-300 flex items-center justify-center gap-3">
+                        View Track Record <span class="material-symbols-outlined text-[18px]">show_chart</span>
+                    </div>
+                </a>
+                
+                <a href="#services" class="w-full sm:w-auto text-white px-10 py-4.5 rounded-sm font-mono text-sm font-bold tracking-widest uppercase hover:text-primary transition-all flex items-center justify-center gap-2 border-b border-transparent hover:border-primary">
+                    Explore Services <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 animate-bounce">
+            <span class="text-[10px] font-mono tracking-widest uppercase text-gray-400">Scroll</span>
+            <span class="w-[1px] h-8 bg-gradient-to-b from-primary to-transparent"></span>
+        </div>
+    </section>
+
+    <!-- 2. Quick Stats -->
+    <section class="py-10 border-y border-primary/10 bg-background/50 backdrop-blur-md">
+        <div class="max-w-[1400px] mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center reveal">
+            <div>
+                <div class="font-mono font-bold text-4xl text-primary mb-2">8+</div>
+                <div class="text-xs font-sans font-bold tracking-widest text-gray-400 uppercase">Years Experience</div>
+            </div>
+            <div>
+                <div class="font-mono font-bold text-4xl text-primary mb-2">42%</div>
+                <div class="text-xs font-sans font-bold tracking-widest text-gray-400 uppercase">Avg Annual Return</div>
+            </div>
+            <div>
+                <div class="font-mono font-bold text-4xl text-primary mb-2">< 5%</div>
+                <div class="text-xs font-sans font-bold tracking-widest text-gray-400 uppercase">Maximum Drawdown</div>
+            </div>
+            <div>
+                <div class="font-mono font-bold text-2xl text-primary mb-2 mt-2">Crypto, FX, Indices</div>
+                <div class="text-xs font-sans font-bold tracking-widest text-gray-400 uppercase mt-4">Assets Traded</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. About Snapshot -->
+    <section class="py-24 px-6 relative overflow-hidden bg-background" id="about">
+        <!-- High-Performance CSS Background instead of Vanta -->
+        <div class="absolute inset-0 z-0 bg-dots-pattern opacity-40 mix-blend-screen pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent z-0 pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center relative z-10">
+            <div class="reveal">
+                <div class="text-primary font-mono text-sm font-bold tracking-widest uppercase mb-3">About Market Mastery</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-6 text-white text-balance animate-text-glow">Discipline Breeds Consistency.</h2>
+                <p class="text-gray-400 text-lg leading-relaxed mb-6">
+                    I treat trading as a high-performance sport. By removing emotion and strictly mapping market structure against volume profiles, I identify high-probability zones where liquidity is most heavily concentrated.
+                </p>
+                <a href="#contact" class="text-primary hover:text-white font-mono text-sm font-bold tracking-widest uppercase inline-flex items-center gap-2 transition-colors">
+                    Read More <span class="material-symbols-outlined">arrow_forward</span>
+                </a>
+                
+                <h3 class="font-display font-bold text-2xl mt-16 mb-6">Core Methodology</h3>
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="mt-1"><span class="material-symbols-outlined text-primary">water_drop</span></div>
+                        <div>
+                            <h4 class="font-display font-bold text-lg text-white mb-1">Liquidity Engineering</h4>
+                            <p class="text-sm text-gray-400 leading-relaxed">Understanding where institutional stops are placed allows us to enter trades at wholesale prices.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="mt-1"><span class="material-symbols-outlined text-primary">candlestick_chart</span></div>
+                        <div>
+                            <h4 class="font-display font-bold text-lg text-white mb-1">Market Structure</h4>
+                            <p class="text-sm text-gray-400 leading-relaxed">Mapping higher timeframe order flow to align with the overarching dominant trend.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-2 reveal delay-200 border border-primary/20 shadow-[0_0_50px_rgba(63,255,139,0.1)] relative kinetic-visual">
+                <div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-secondary/20 blur-[50px] -z-10 rounded-full"></div>
+                <div class="kinetic-orbit w-[480px] h-[480px] top-[8%] left-[8%]"></div>
+                <div class="kinetic-orbit reverse w-[360px] h-[360px] top-[20%] left-[20%]"></div>
+                <div class="kinetic-core">
+                    <div class="kinetic-header">
+                        <div>
+                            <div class="kinetic-label">Execution Matrix</div>
+                            <div class="kinetic-title">Structured Decision Engine</div>
+                        </div>
+                        <div class="kinetic-status">
+                            <span class="kinetic-status-dot"></span>
+                            Live Sync
+                        </div>
+                    </div>
+                    <div class="kinetic-beam top-[24%]"></div>
+                    <div class="kinetic-beam top-[42%]" style="animation-delay:-0.8s;"></div>
+                    <div class="kinetic-beam top-[60%]" style="animation-delay:-1.4s;"></div>
+                    <div class="kinetic-pill-grid">
+                        <div class="data-pill">
+                            <span>Liquidity Sweep</span>
+                            <span class="data-pill-value">Confirmed</span>
+                        </div>
+                        <div class="data-pill" style="animation-delay:-1.2s;">
+                            <span>Execution Pulse</span>
+                            <span class="data-pill-value">Active</span>
+                        </div>
+                        <div class="data-pill" style="animation-delay:-2.1s;">
+                            <span>Risk Engine</span>
+                            <span class="data-pill-value">Balanced</span>
+                        </div>
+                    </div>
+                    <div class="absolute left-[12%] right-[12%] bottom-[23%] top-[30%]">
+                        <svg viewBox="0 0 500 260" class="w-full h-full">
+                            <defs>
+                                <linearGradient id="flowPath" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#3FFF8B" stop-opacity="0.2"></stop>
+                                    <stop offset="50%" stop-color="#3FFF8B" stop-opacity="0.95"></stop>
+                                    <stop offset="100%" stop-color="#13ea79" stop-opacity="0.2"></stop>
+                                </linearGradient>
+                            </defs>
+                            <path class="kinetic-dash" d="M5 205 C70 120, 140 80, 205 118 S340 240, 495 42" fill="none" stroke="url(#flowPath)" stroke-width="4" stroke-linecap="round"></path>
+                            <path d="M5 225 C70 145, 150 110, 205 148 S350 256, 495 72" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="1.5"></path>
+                            <circle cx="205" cy="118" r="7" fill="#3FFF8B"></circle>
+                            <circle cx="340" cy="181" r="8" fill="#3FFF8B"></circle>
+                            <circle cx="445" cy="80" r="9" fill="#ffffff"></circle>
+                        </svg>
+                    </div>
+                    <div class="kinetic-metrics">
+                        <div class="kinetic-stat">
+                            <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-gray-500">Bias</div>
+                            <div class="text-lg font-mono text-white mt-1">Bullish</div>
+                        </div>
+                        <div class="kinetic-stat">
+                            <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-gray-500">Flow</div>
+                            <div class="text-lg font-mono text-primary mt-1">Aligned</div>
+                        </div>
+                        <div class="kinetic-stat">
+                            <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-gray-500">Volatility</div>
+                            <div class="text-lg font-mono text-white mt-1">Elevated</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Performance Dashboard (Completely Redesigned) -->
+    <section class="py-24 px-6 border-y border-primary/5 relative overflow-hidden bg-surface-light" id="performance">
+        <!-- High-Performance CSS Grid -->
+        <div class="absolute inset-0 z-0 bg-grid-pattern opacity-30 pointer-events-none" style="animation: gridMove 30s linear infinite;"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-surface-light via-transparent to-surface-light z-0 pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto reveal relative z-10">
+            <div class="text-center mb-16">
+                <div class="text-primary font-mono text-sm font-bold tracking-widest uppercase mb-3">Verified Track Record</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white text-balance animate-text-glow">Compounded Performance Archive</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                
+                <!-- Main Equity Chart Frame -->
+                <div class="lg:col-span-2 glass-card rounded-3xl p-8 border border-primary/20">
+                    <div class="flex justify-between items-end mb-8 border-b border-white/5 pb-6">
+                        <div>
+                            <div id="performance-period-label" class="text-gray-400 text-xs mb-2 uppercase tracking-widest font-mono">Performance History | 2025</div>
+                            <div class="text-4xl md:text-6xl font-bold font-mono text-white tracking-tighter"><span id="selected-year-return">+45.0</span><span class="text-success text-3xl">%</span></div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-success text-sm font-bold flex items-center justify-end gap-1"><span class="material-symbols-outlined text-[16px]">calendar_month</span> Selected Year Breakdown</div>
+                            <div id="selected-year-meta" class="text-xl font-mono text-gray-300">12 Closed Months</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Institutional ApexCharts Column Chart -->
+                    <div class="h-[380px] w-full relative mt-6">
+                        <div id="equity-column-chart" class="w-full h-full"></div>
+                    </div>
+                    <div id="year-selector" class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-8"></div>
+                </div>
+
+                <!-- Deep Stats Sidebar -->
+                <div class="glass-card rounded-3xl p-8 border border-primary/20 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-mono text-xs uppercase tracking-widest text-primary mb-6">Key Performance Metrics</h4>
+                        <div class="space-y-6">
+                            <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                                <span class="text-gray-400 font-sans text-sm">Selected Year</span>
+                                <span id="metric-year" class="text-white font-mono font-bold text-lg">2025</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                                <span class="text-gray-400 font-sans text-sm">Best Month</span>
+                                <span id="metric-best-month" class="text-success font-mono font-bold text-lg">+5.1%</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                                <span class="text-gray-400 font-sans text-sm">Average Month</span>
+                                <span id="metric-average-month" class="text-white font-mono font-bold text-lg">+3.75%</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                                <span class="text-gray-400 font-sans text-sm">Positive Months</span>
+                                <span id="metric-positive-months" class="text-white font-mono font-bold text-lg">11 / 12</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                                <span class="text-gray-400 font-sans text-sm">Weakest Month</span>
+                                <span id="metric-drawdown" class="text-danger font-mono font-bold text-lg">-0.5%</span>
+                            </div>
+                            <div class="flex justify-between items-center pb-1">
+                                <span class="text-gray-400 font-sans text-sm">Return Cap</span>
+                                <span class="text-white font-mono font-bold text-lg">45.0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="mt-8 block text-center border border-primary/30 text-white px-8 py-4 rounded font-mono text-sm tracking-widest uppercase hover:bg-primary hover:text-background transition-all">
+                        Performance Statement
+                    </a>
+                </div>
+
+                <!-- Monthly Contributions Heatmap -->
+                <div class="lg:col-span-3 glass-card rounded-xl p-6 border border-primary/20 mt-2 hover:border-primary/50 transition-colors">
+                    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5">
+                        <div>
+                            <h4 id="heatmap-title" class="font-mono text-xs uppercase tracking-widest text-gray-400 mb-2">Monthly Return Archive | 2025</h4>
+                            <p class="text-sm text-gray-500">Select any year to review its monthly performance history below. Annual returns are structured above 4%, with a maximum cap of 45%.</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[10px] font-mono uppercase tracking-[0.18em] text-gray-500">
+                            <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-danger/40 border border-danger/30"></span> Negative</span>
+                            <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-success/20 border border-success/30"></span> Moderate</span>
+                            <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-success/70 border border-success/50"></span> Strong</span>
+                        </div>
+                    </div>
+                    <div id="performance-heatmap" class="heatmap-table text-center font-mono text-[10px] md:text-xs text-white"></div>
+                    <div class="mt-5 text-[11px] text-gray-500 font-mono tracking-[0.14em] uppercase">
+                        Interactive yearly selector enabled. Monthly breakdown updates instantly for the selected year.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Services Section -->
+    <section class="py-24 px-6 relative overflow-hidden bg-background" id="services">
+        <!-- Replaced Vanta with performant styling -->
+        <div class="absolute inset-0 z-0 bg-dots-pattern opacity-10 pointer-events-none"></div>
+        <div class="absolute right-0 top-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[150px] pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto relative z-10">
+            <div class="text-center mb-16 reveal">
+                <div class="text-primary font-mono text-sm font-bold tracking-widest uppercase mb-3">What We Offer</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4 animate-text-glow">Professional Trading Services</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Providing institutional-level market analysis, education, and execution assistance to serious market participants.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="glass-card p-8 rounded-xl border border-primary/10 hover:border-primary/40 transition-all hover:-translate-y-2 group reveal">
+                    <div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center mb-6 text-primary">
+                        <span class="material-symbols-outlined text-3xl">notifications_active</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3">Premium Signals</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-6">Real-time trade execution alerts highlighting exact entry, risk parameters (SL), and dynamic profit targets.</p>
+                    <a href="#" class="text-primary text-sm font-mono font-bold uppercase hover:underline">Join Premium</a>
+                </div>
+                <!-- Service 2 -->
+                <div class="glass-card p-8 rounded-xl border border-primary/10 hover:border-primary/40 transition-all hover:-translate-y-2 group reveal delay-100">
+                    <div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center mb-6 text-primary">
+                        <span class="material-symbols-outlined text-3xl">school</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3">Mentorship</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-6">1-on-1 coaching. Master liquidity engineering, psychology, and risk management through direct shadowing.</p>
+                    <a href="#" class="text-primary text-sm font-mono font-bold uppercase hover:underline">Apply Now</a>
+                </div>
+                <!-- Service 3 -->
+                <div class="glass-card p-8 rounded-xl border border-primary/10 hover:border-primary/40 transition-all hover:-translate-y-2 group reveal delay-200">
+                    <div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center mb-6 text-primary">
+                        <span class="material-symbols-outlined text-3xl">account_balance</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3">Account Management</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-6">PAMM and copy-trading systems for investors seeking hands-free, algorithmically managed capital growth.</p>
+                    <a href="#" class="text-primary text-sm font-mono font-bold uppercase hover:underline">View Options</a>
+                </div>
+                <!-- Service 4 -->
+                <div class="glass-card p-8 rounded-xl border border-primary/10 hover:border-primary/40 transition-all hover:-translate-y-2 group reveal delay-300">
+                    <div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center mb-6 text-primary">
+                        <span class="material-symbols-outlined text-3xl">insights</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3">Daily Analysis</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-6">In-depth video breakdowns of current market structure, upcoming macroeconomic events, and key liquidity pools.</p>
+                    <a href="#" class="text-primary text-sm font-mono font-bold uppercase hover:underline">Subscribe</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Market Insights (Redesigned as Terminal UI) -->
+    <section class="py-24 px-6 border-y border-primary/5 relative overflow-hidden bg-[#0a0f0c]" id="insights">
+        <!-- CSS Grid lines for terminal background -->
+        <div class="absolute inset-0 z-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto reveal relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10">
+                <div class="max-w-2xl">
+                    <h2 class="font-display text-4xl md:text-5xl font-bold mb-4 text-white animate-text-glow">Live Market Terminal</h2>
+                    <p class="text-gray-400 text-lg">Live market widgets stream directly from TradingView when internet is available, with real-time charts for metals, crypto, forex, and indices.</p>
+                </div>
+            </div>
+
+            <!-- Sleek Terminal Window Container Design -->
+            <div class="bg-surface rounded-xl border border-primary/30 overflow-hidden shadow-[0_0_80px_rgba(63,255,139,0.08)]">
+                
+                <!-- Mac/Terminal Style Header -->
+                <div class="bg-surface-light border-b border-primary/20 flex justify-between items-center px-4 py-3">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-danger"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-success animate-pulse shadow-[0_0_8px_#10B981]"></div>
+                    </div>
+                    <div class="font-mono text-xs font-bold text-gray-500 tracking-widest">/dev/market_data/live_feeds</div>
+                    <div class="text-success font-mono text-[10px] hidden sm:block border border-success/30 px-2 py-0.5 rounded">SYSTEM: ONLINE</div>
+                </div>
+
+                <!-- Matrix / Widgets Container with inner padding and dark grid -->
+                <div class="p-6 bg-background relative">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 relative z-10 w-full">
+                        
+                        <div class="border border-white/5 bg-surface-light/50 overflow-hidden terminal-widget">
+                            <div class="tradingview-widget-container">
+                                <div class="tradingview-widget-container__widget"></div>
+                                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+                                {
+                                    "symbols": [
+                                        [
+                                            "OANDA:XAUUSD|1"
+                                        ]
+                                    ],
+                                    "width": "100%",
+                                    "height": "390",
+                                    "showVolume": false,
+                                    "showMA": true,
+                                    "hideDateRanges": false,
+                                    "hideMarketStatus": false,
+                                    "hideSymbolLogo": false,
+                                    "scalePosition": "right",
+                                    "scaleMode": "Normal",
+                                    "fontFamily": "Inter, sans-serif",
+                                    "fontSize": "10",
+                                    "noTimeScale": false,
+                                    "valuesTracking": "1",
+                                    "changeMode": "price-and-percent",
+                                    "chartType": "area",
+                                    "maLineColor": "#3FFF8B",
+                                    "maLineWidth": 2,
+                                    "maLength": 9,
+                                    "lineWidth": 3,
+                                    "lineType": 0,
+                                    "dateRanges": [
+                                        "1d|1",
+                                        "1m|15",
+                                        "3m|60",
+                                        "12m|1D"
+                                    ],
+                                    "colorTheme": "dark",
+                                    "isTransparent": true,
+                                    "locale": "en"
+                                }
+                                </script>
+                            </div>
+                        </div>
+
+                        <div class="border border-white/5 bg-surface-light/50 overflow-hidden terminal-widget">
+                            <div class="tradingview-widget-container">
+                                <div class="tradingview-widget-container__widget"></div>
+                                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+                                {
+                                    "symbols": [
+                                        [
+                                            "BINANCE:BTCUSDT|1"
+                                        ]
+                                    ],
+                                    "width": "100%",
+                                    "height": "390",
+                                    "showVolume": true,
+                                    "showMA": true,
+                                    "hideDateRanges": false,
+                                    "hideMarketStatus": false,
+                                    "hideSymbolLogo": false,
+                                    "scalePosition": "right",
+                                    "scaleMode": "Normal",
+                                    "fontFamily": "Inter, sans-serif",
+                                    "fontSize": "10",
+                                    "noTimeScale": false,
+                                    "valuesTracking": "1",
+                                    "changeMode": "price-and-percent",
+                                    "chartType": "candlesticks",
+                                    "maLineColor": "#3FFF8B",
+                                    "maLineWidth": 2,
+                                    "maLength": 21,
+                                    "lineWidth": 2,
+                                    "lineType": 0,
+                                    "dateRanges": [
+                                        "1d|5",
+                                        "1m|30",
+                                        "3m|60",
+                                        "12m|1D"
+                                    ],
+                                    "colorTheme": "dark",
+                                    "isTransparent": true,
+                                    "locale": "en"
+                                }
+                                </script>
+                            </div>
+                        </div>
+
+                        <div class="border border-white/5 bg-surface-light/50 overflow-hidden xl:col-span-2">
+                            <div class="tradingview-widget-container">
+                                <div class="tradingview-widget-container__widget"></div>
+                                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+                                {
+                                    "width": "100%",
+                                    "isTransparent": true,
+                                    "height": "520",
+                                    "colorTheme": "dark",
+                                    "locale": "en",
+                                    "showChart": true,
+                                    "largeChartUrl": "",
+                                    "plotLineColorGrowing": "rgba(63, 255, 139, 1)",
+                                    "plotLineColorFalling": "rgba(239, 68, 68, 1)",
+                                    "gridLineColor": "rgba(255,255,255,0.05)",
+                                    "scaleFontColor": "rgba(148,163,184,0.8)",
+                                    "belowLineFillColorGrowing": "rgba(63, 255, 139, 0.12)",
+                                    "belowLineFillColorFalling": "rgba(239, 68, 68, 0.10)",
+                                    "belowLineFillColorGrowingBottom": "rgba(63, 255, 139, 0.02)",
+                                    "belowLineFillColorFallingBottom": "rgba(239, 68, 68, 0.02)",
+                                    "symbolActiveColor": "rgba(63, 255, 139, 0.16)",
+                                    "tabs": [
+                                        {
+                                            "title": "Macro",
+                                            "symbols": [
+                                                { "s": "OANDA:XAUUSD", "d": "Gold" },
+                                                { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
+                                                { "s": "NASDAQ:NDX", "d": "Nasdaq 100" },
+                                                { "s": "TVC:DXY", "d": "Dollar Index" }
+                                            ]
+                                        },
+                                        {
+                                            "title": "Crypto",
+                                            "symbols": [
+                                                { "s": "BINANCE:BTCUSDT", "d": "Bitcoin" },
+                                                { "s": "BINANCE:ETHUSDT", "d": "Ethereum" },
+                                                { "s": "BINANCE:SOLUSDT", "d": "Solana" },
+                                                { "s": "BINANCE:BNBUSDT", "d": "BNB" }
+                                            ]
+                                        },
+                                        {
+                                            "title": "FX",
+                                            "symbols": [
+                                                { "s": "FX:EURUSD", "d": "EUR/USD" },
+                                                { "s": "FX:GBPUSD", "d": "GBP/USD" },
+                                                { "s": "FX:USDJPY", "d": "USD/JPY" },
+                                                { "s": "FX:AUDUSD", "d": "AUD/USD" }
+                                            ]
+                                        }
+                                    ]
+                                }
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 8. Testimonials -->
+    <section class="py-24 px-6 relative" id="testimonials">
+        <div class="max-w-[1400px] mx-auto reveal">
+            <div class="text-center mb-16">
+                <div class="text-primary font-mono text-sm font-bold tracking-widest uppercase mb-3">Client Feedback</div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white">Trusted by Traders Worldwide</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 rounded-xl border border-white/5 relative">
+                    <span class="material-symbols-outlined absolute top-6 right-6 text-primary/20 text-5xl">format_quote</span>
+                    <div class="flex gap-1 text-primary mb-4 text-lg">★★★★★</div>
+                    <p class="text-gray-300 italic mb-6">"The mentorship completely changed how I understand market structure. It helped me move beyond reactive entries and focus on liquidity with far greater discipline."</p>
+                    <div class="font-bold text-white">David L.</div>
+                    <div class="text-xs text-gray-500 font-mono">Funded Prop Trader</div>
+                </div>
+                <div class="glass-card p-8 rounded-xl border border-white/5 relative">
+                    <span class="material-symbols-outlined absolute top-6 right-6 text-primary/20 text-5xl">format_quote</span>
+                    <div class="flex gap-1 text-primary mb-4 text-lg">★★★★★</div>
+                    <p class="text-gray-300 italic mb-6">"The premium signals are deadly accurate. But more importantly, the logic behind the signals is always explained, so you learn while you earn."</p>
+                    <div class="font-bold text-white">Sarah M.</div>
+                    <div class="text-xs text-gray-500 font-mono">Retail Swing Trader</div>
+                </div>
+                <div class="glass-card p-8 rounded-xl border border-white/5 relative">
+                    <span class="material-symbols-outlined absolute top-6 right-6 text-primary/20 text-5xl">format_quote</span>
+                    <div class="flex gap-1 text-primary mb-4 text-lg">★★★★★</div>
+                    <p class="text-gray-300 italic mb-6">"The PAMM account management has delivered consistent monthly performance while maintaining controlled drawdown. It has been one of the most reliable solutions I have used."</p>
+                    <div class="font-bold text-white">James K.</div>
+                    <div class="text-xs text-gray-500 font-mono">Capital Investor</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Social Links & Community & 10. Contact Section -->
+    <section class="py-24 px-6 bg-primary/5 border-t border-primary/20 relative overflow-hidden" id="contact">
+        <div class="absolute right-0 bottom-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 reveal">
+            <!-- Socials & Links -->
+            <div>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-6 text-white text-balance">Join The Inner Circle.</h2>
+                <p class="text-gray-400 text-lg mb-10">Follow the daily analysis on YouTube, or join the Telegram trading floor for live updates and community charts.</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-10">
+                    <a href="#" class="glass-panel p-6 rounded-xl border border-white/10 hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 group">
+                        <span class="font-bold text-2xl text-white group-hover:text-primary">24.5K</span>
+                        <span class="text-xs font-mono uppercase text-gray-400">Telegram Members</span>
+                    </a>
+                    <a href="#" class="glass-panel p-6 rounded-xl border border-white/10 hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 group">
+                        <span class="font-bold text-2xl text-white group-hover:text-[#FF0000]">12.2K</span>
+                        <span class="text-xs font-mono uppercase text-gray-400">YouTube Subs</span>
+                    </a>
+                </div>
+                
+                <h3 class="font-display font-bold text-xl mb-4 text-white">Direct Communication</h3>
+                <div class="flex gap-4">
+                    <button class="flex items-center gap-2 bg-[#25D366]/20 text-[#25D366] px-6 py-3 border border-[#25D366]/30 rounded-full hover:bg-[#25D366] hover:text-white transition-all font-bold text-sm">
+                        WhatsApp
+                    </button>
+                    <button class="flex items-center gap-2 bg-[#0088cc]/20 text-[#0088cc] px-6 py-3 border border-[#0088cc]/30 rounded-full hover:bg-[#0088cc] hover:text-white transition-all font-bold text-sm">
+                        Telegram Desk
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="glass-card p-10 rounded-2xl border border-primary/20 relative z-10 shadow-2xl">
+                <h3 class="font-display font-bold text-2xl mb-6 text-white">Request Consultation</h3>
+                <form class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-mono text-gray-400 uppercase mb-2">First Name</label>
+                            <input type="text" class="w-full bg-surface border border-white/10 rounded-sm px-4 py-3 text-white focus:outline-none focus:border-primary" placeholder="John"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono text-gray-400 uppercase mb-2">Email Address</label>
+                            <input type="email" class="w-full bg-surface border border-white/10 rounded-sm px-4 py-3 text-white focus:outline-none focus:border-primary" placeholder="john@example.com"/>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono text-gray-400 uppercase mb-2">Subject</label>
+                        <select class="w-full bg-surface border border-white/10 rounded-sm px-4 py-3 text-white focus:outline-none focus:border-primary appearance-none">
+                            <option>Mentorship Inquiry</option>
+                            <option>Account Management (PAMM)</option>
+                            <option>Premium Signals Access</option>
+                            <option>General Business Setup</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono text-gray-400 uppercase mb-2">Message Breakdown</label>
+                        <textarea class="w-full bg-surface border border-white/10 rounded-sm px-4 py-3 text-white focus:outline-none focus:border-primary h-32 resize-none" placeholder="Share your trading background and goals..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-background font-bold tracking-widest text-sm uppercase py-4 rounded-sm hover:bg-white hover:shadow-[0_0_20px_rgba(63,255,139,0.5)] transition-all">
+                        Initiate Contact
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. Footer -->
+    <footer class="pt-16 pb-8 px-6 bg-background relative border-t border-primary/10">
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center font-display font-bold space-x-1">
+                        <span class="w-1 h-3 bg-background"></span>
+                        <span class="w-1 h-4 bg-background"></span>
+                        <span class="w-1 h-2 bg-background"></span>
+                    </div>
+                    <span class="font-display font-bold tracking-widest text-xl uppercase text-white">Market<span class="text-primary">Mastery</span></span>
+                </div>
+                <p class="text-gray-400 text-sm leading-relaxed max-w-sm mb-6">
+                    Professional multi-asset trading algorithms and education. Trade smarter. Manage risk. Execute with precision.
+                </p>
+                <div class="font-mono text-[10px] text-gray-500 max-w-md">
+                    DISCLAIMER: Trading foreign exchange on margin carries a high level of risk. Past performance is not indicative of future results.
+                </div>
+            </div>
+            <div>
+                <h4 class="font-mono text-xs font-bold text-primary tracking-widest uppercase mb-6">Site Map</h4>
+                <ul class="space-y-4 text-gray-400 text-sm">
+                    <li><a href="#about" class="hover:text-white transition-colors">About</a></li>
+                    <li><a href="#services" class="hover:text-white transition-colors">Services</a></li>
+                    <li><a href="#insights" class="hover:text-white transition-colors">Live Market Data</a></li>
+                    <li><a href="#performance" class="hover:text-white transition-colors">Track Record</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-mono text-xs font-bold text-primary tracking-widest uppercase mb-6">Legal</h4>
+                <ul class="space-y-4 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition-colors">Risk Disclosure</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Terms & Conditions</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-[1400px] mx-auto border-t border-white/5 pt-8 text-center md:text-left text-xs text-gray-600 font-mono flex flex-col md:flex-row justify-between">
+            <div>COPYRIGHT © 2024 MARKET MASTERY. ALL RIGHTS RESERVED.</div>
+            <div class="mt-4 md:mt-0 flex justify-center gap-4">
+                <a href="#" class="hover:text-primary"><span class="material-symbols-outlined text-[20px]">public</span></a>
+                <a href="#" class="hover:text-primary"><span class="material-symbols-outlined text-[20px]">share</span></a>
+            </div>
+        </div>
+    </footer>
+</main>
+
+<script>
+    // 3D Trading Background Animation (Dynamic 3D Candlesticks & Liquidity Grid)
+    const container = document.getElementById('tradingBgContainer');
+    if(container && typeof THREE !== 'undefined') {
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x040806, 0.007);
+        
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 30, 80);
+        camera.lookAt(0, -10, 0);
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        // Core Architectural Floor Grid (Liquidity Map)
+        const gridHelper = new THREE.GridHelper(300, 60, 0x059669, 0x059669);
+        gridHelper.material.opacity = 0.15;
+        gridHelper.material.transparent = true;
+        gridHelper.position.y = -20;
+        worldGroup.add(gridHelper);
+
+        // 3D Institutional Candlesticks
+        const barGeo = new THREE.BoxGeometry(2, 1, 2);
+        const wickGeo = new THREE.BoxGeometry(0.2, 1, 0.2);
+        
+        const greenMat = new THREE.MeshBasicMaterial({ color: 0x3FFF8B });
+        const redMat = new THREE.MeshBasicMaterial({ color: 0xEF4444 });
+        
+        const barsGroup = new THREE.Group();
+        worldGroup.add(barsGroup);
+        const heroOrbits = [];
+        const floatingShapes = [];
+
+        for (let i = 0; i < 150; i++) {
+            let isBullish = Math.random() > 0.5;
+            let mat = isBullish ? greenMat : redMat;
+            
+            // Randomize position across the grid
+            let xPos = (Math.random() - 0.5) * 200;
+            let zPos = (Math.random() - 0.5) * 150;
+            
+            // Size mapping based on volatility
+            let bodyHeight = Math.random() * 15 + 2;
+            let wickHeight = bodyHeight + (Math.random() * 8);
+            
+            // Create Body
+            let body = new THREE.Mesh(barGeo, mat);
+            body.scale.y = bodyHeight;
+            body.position.set(xPos, -20 + (bodyHeight / 2), zPos);
+            
+            // Create Wick
+            let wick = new THREE.Mesh(wickGeo, mat);
+            wick.scale.y = wickHeight;
+            wick.position.set(xPos, -20 + (bodyHeight / 2), zPos);
+            
+            barsGroup.add(body);
+            barsGroup.add(wick);
+        }
+
+        const orbitMaterial = new THREE.MeshBasicMaterial({
+            color: 0x3FFF8B,
+            transparent: true,
+            opacity: 0.14,
+            wireframe: true
+        });
+        const torusGeometry = new THREE.TorusGeometry(18, 0.25, 16, 120);
+        for (let i = 0; i < 4; i++) {
+            const ring = new THREE.Mesh(torusGeometry, orbitMaterial.clone());
+            ring.position.set((i - 1.5) * 18, 10 + (i * 5), -20 - (i * 18));
+            ring.rotation.x = Math.PI / 2.5;
+            ring.rotation.y = i * 0.45;
+            worldGroup.add(ring);
+            heroOrbits.push(ring);
+        }
+
+        const shapeConfigs = [
+            { geometry: new THREE.IcosahedronGeometry(5, 0), color: 0x3FFF8B, pos: [-42, 18, -55] },
+            { geometry: new THREE.OctahedronGeometry(4.5, 0), color: 0xffffff, pos: [36, 9, -22] },
+            { geometry: new THREE.TetrahedronGeometry(5.5, 0), color: 0x10B981, pos: [52, 22, -70] }
+        ];
+        shapeConfigs.forEach((config, index) => {
+            const mesh = new THREE.Mesh(
+                config.geometry,
+                new THREE.MeshBasicMaterial({
+                    color: config.color,
+                    transparent: true,
+                    opacity: 0.22,
+                    wireframe: true
+                })
+            );
+            mesh.position.set(config.pos[0], config.pos[1], config.pos[2]);
+            worldGroup.add(mesh);
+            floatingShapes.push({ mesh, offset: index * 0.8 });
+        });
+
+        const nodeMaterial = new THREE.MeshBasicMaterial({ color: 0x3FFF8B, transparent: true, opacity: 0.75 });
+        const nodeGeometry = new THREE.SphereGeometry(0.9, 12, 12);
+        const linkMaterial = new THREE.LineBasicMaterial({ color: 0x3FFF8B, transparent: true, opacity: 0.2 });
+        const networkGroup = new THREE.Group();
+        const networkPoints = [];
+        for (let i = 0; i < 18; i++) {
+            const point = new THREE.Vector3(
+                (Math.random() - 0.5) * 90,
+                Math.random() * 26 - 4,
+                -50 + ((Math.random() - 0.5) * 90)
+            );
+            networkPoints.push(point);
+            const node = new THREE.Mesh(nodeGeometry, nodeMaterial);
+            node.position.copy(point);
+            networkGroup.add(node);
+        }
+        for (let i = 0; i < networkPoints.length - 1; i++) {
+            const points = [networkPoints[i], networkPoints[(i + 3) % networkPoints.length]];
+            const geometry = new THREE.BufferGeometry().setFromPoints(points);
+            const line = new THREE.Line(geometry, linkMaterial);
+            networkGroup.add(line);
+        }
+        networkGroup.position.y = 4;
+        worldGroup.add(networkGroup);
+
+        // Global Particle Liquidity Flow
+        const particleGeo = new THREE.BufferGeometry();
+        const particleCount = 800;
+        const posArray = new Float32Array(particleCount * 3);
+        const velArray = [];
+        
+        for(let i=0; i<particleCount*3; i+=3) {
+            posArray[i] = (Math.random() - 0.5) * 300;     // X
+            posArray[i+1] = (Math.random() * 30) - 10;     // Y
+            posArray[i+2] = (Math.random() - 0.5) * 300;   // Z
+            velArray.push(Math.random() * 0.2 + 0.1);
+        }
+        
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particleMat = new THREE.PointsMaterial({
+            size: 1.2,
+            color: 0x3FFF8B,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        worldGroup.add(particles);
+
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.005;
+
+            // Subtle rotation of the entire trading architecture
+            worldGroup.rotation.y = Math.sin(time * 0.5) * 0.2;
+            barsGroup.rotation.y = Math.sin(time * 0.3) * 0.08;
+            
+            // Floating camera dynamic sweep
+            camera.position.x = Math.sin(time) * 20;
+            camera.position.z = 80 + Math.cos(time) * 10;
+            camera.position.y = 18 + Math.sin(time * 0.6) * 4;
+            camera.lookAt(0, -6, -10);
+
+            heroOrbits.forEach((ring, index) => {
+                ring.rotation.z += 0.0025 + (index * 0.0008);
+                ring.rotation.y += 0.0015;
+            });
+            floatingShapes.forEach(({ mesh, offset }, index) => {
+                mesh.rotation.x += 0.004 + (index * 0.001);
+                mesh.rotation.y += 0.0035 + (index * 0.0012);
+                mesh.position.y += Math.sin(time * 1.4 + offset) * 0.05;
+            });
+            networkGroup.rotation.y = -time * 0.08;
+            networkGroup.position.y = 5 + Math.sin(time * 1.2) * 1.5;
+
+            // Flow particles backwards (simulating orderflow speed)
+            const positions = particles.geometry.attributes.position.array;
+            for(let i=0; i<particleCount; i++) {
+                positions[i*3 + 2] += velArray[i];
+                // Reset if they pass the camera
+                if(positions[i*3 + 2] > 100) {
+                    positions[i*3 + 2] = -150;
+                }
+            }
+            particles.geometry.attributes.position.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
+
+    // Unified Initialization on Full Window Load
+    window.addEventListener('load', () => {
+        // --- 1. Institutional Performance Column Chart ---
+        if (typeof ApexCharts !== 'undefined') {
+            const performanceHistory = [
+                { year: '2021', months: [1.2, 0.8, 1.6, 2.1, -0.4, 1.7, 2.3, 1.1, 1.9, 2.0, 2.5, 1.6] },
+                { year: '2022', months: [0.9, -1.2, 1.8, 1.4, 0.7, 1.1, 2.2, 1.5, 0.8, 1.3, 0.5, 1.7] },
+                { year: '2023', months: [1.8, 2.1, 2.5, -0.6, 3.2, 2.7, 1.9, 2.9, 1.6, 2.4, 3.3, 3.6] },
+                { year: '2024', months: [2.4, 1.8, 2.7, 3.1, 2.6, 3.4, -0.9, 2.9, 3.3, 2.8, 4.1, 4.6] },
+                { year: '2025', months: [2.8, 3.1, -0.5, 4.4, 3.8, 4.9, 3.5, 4.2, 4.0, 4.6, 5.1, 5.1] },
+                { year: '2026 YTD', months: [3.8, 4.2, 3.6, 4.6, null, null, null, null, null, null, null, null] }
+            ];
+
+            const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const withTotals = performanceHistory.map((entry) => ({
+                ...entry,
+                total: Number(entry.months.reduce((sum, value) => sum + (value || 0), 0).toFixed(1))
+            }));
+            const defaultYear = '2025';
+            const selectorContainer = document.getElementById('year-selector');
+            const yearReturnEl = document.getElementById('selected-year-return');
+            const yearMetaEl = document.getElementById('selected-year-meta');
+            const periodLabelEl = document.getElementById('performance-period-label');
+            const heatmapTitleEl = document.getElementById('heatmap-title');
+            const metricYearEl = document.getElementById('metric-year');
+            const bestMonthEl = document.getElementById('metric-best-month');
+            const averageMonthEl = document.getElementById('metric-average-month');
+            const positiveMonthsEl = document.getElementById('metric-positive-months');
+            const drawdownEl = document.getElementById('metric-drawdown');
+
+            const chartOptions = {
+                series: [{
+                    name: 'Monthly Return',
+                    data: []
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 400,
+                    fontFamily: 'Space Grotesk, monospace',
+                    background: 'transparent',
+                    toolbar: { show: false },
+                    animations: { enabled: true, easing: 'easeinout', speed: 1200 }
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 8,
+                        columnWidth: '58%',
+                        distributed: true,
+                        colors: {
+                            ranges: [
+                                { from: -10, to: 0, color: '#EF4444' },
+                                { from: 0.1, to: 1.5, color: '#13ea79' },
+                                { from: 1.51, to: 3.5, color: '#3FFF8B' },
+                                { from: 3.51, to: 6, color: '#86efac' }
+                            ]
+                        },
+                        dataLabels: { position: 'top' }
+                    }
+                },
+                dataLabels: {
+                    enabled: true,
+                    formatter: (val) => val + "%",
+                    offsetY: -22,
+                    style: { fontSize: '12px', colors: ["#94a3b8"], fontWeight: 700 }
+                },
+                legend: { show: false },
+                grid: { borderColor: 'rgba(255,255,255,0.03)', strokeDashArray: 5, padding: { top: 30 } },
+                xaxis: {
+                    categories: monthLabels,
+                    labels: { style: { colors: '#64748b', fontSize: '11px', fontWeight: 600 } },
+                    axisBorder: { show: false },
+                    axisTicks: { show: false }
+                },
+                yaxis: {
+                    labels: { 
+                        style: { colors: '#64748b', fontSize: '11px' },
+                        formatter: (val) => val + "%"
+                    }
+                },
+                tooltip: {
+                    theme: 'dark',
+                    y: {
+                        formatter: (val) => `${val}% monthly return`
+                    }
+                },
+                theme: { mode: 'dark' }
+            };
+
+            const perfChart = new ApexCharts(document.querySelector("#equity-column-chart"), chartOptions);
+            perfChart.render();
+
+            if (selectorContainer) {
+                selectorContainer.innerHTML = withTotals.map((entry) => `
+                    <button class="year-chip ${entry.year === defaultYear ? 'active' : ''}" data-year="${entry.year}" type="button">
+                        <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-gray-500 mb-2">${entry.year}</div>
+                        <div class="text-2xl font-mono font-bold ${entry.total >= 0 ? 'text-white' : 'text-danger'}">+${entry.total.toFixed(1)}%</div>
+                    </button>
+                `).join('');
+            }
+
+            const heatmapContainer = document.getElementById('performance-heatmap');
+            const buildHeatmap = (selectedEntry) => {
+                if (!heatmapContainer) return;
+                const cells = [];
+                cells.push('<div class="heatmap-cell heatmap-header"></div>');
+                monthLabels.forEach((month) => {
+                    cells.push(`<div class="heatmap-cell heatmap-header">${month}</div>`);
+                });
+
+                cells.push(`<div class="heatmap-cell heatmap-year">${selectedEntry.year.replace(' YTD', '')}</div>`);
+                selectedEntry.months.forEach((value) => {
+                    if (value === null) {
+                        cells.push('<div class="heatmap-cell heatmap-pending">Pending</div>');
+                        return;
+                    }
+
+                    const intensity = Math.min(Math.abs(value) / 6, 1);
+                    const bgColor = value >= 0
+                        ? `rgba(63, 255, 139, ${0.18 + (intensity * 0.55)})`
+                        : `rgba(239, 68, 68, ${0.16 + (intensity * 0.45)})`;
+                    const borderColor = value >= 0
+                        ? `rgba(63, 255, 139, ${0.18 + (intensity * 0.4)})`
+                        : `rgba(239, 68, 68, ${0.18 + (intensity * 0.35)})`;
+                    const textColor = value >= 4.5 ? '#03140a' : '#f8fafc';
+                    const displayValue = `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
+
+                    cells.push(
+                        `<div class="heatmap-cell" style="background:${bgColor}; border-color:${borderColor}; color:${textColor}; font-weight:700;">${displayValue}</div>`
+                    );
+                });
+
+                heatmapContainer.innerHTML = cells.join('');
+            };
+
+            const updateSelectedYear = (year) => {
+                const selectedEntry = withTotals.find((entry) => entry.year === year) || withTotals[0];
+                const closedMonths = selectedEntry.months.filter((value) => value !== null);
+                const positiveMonths = closedMonths.filter((value) => value > 0).length;
+                const bestMonth = Math.max(...closedMonths);
+                const weakestMonth = Math.min(...closedMonths);
+                const averageMonth = closedMonths.reduce((sum, value) => sum + value, 0) / closedMonths.length;
+
+                periodLabelEl.textContent = `Performance History | ${selectedEntry.year}`;
+                yearReturnEl.textContent = `+${selectedEntry.total.toFixed(1)}`;
+                yearMetaEl.textContent = `${closedMonths.length} Closed Months`;
+                heatmapTitleEl.textContent = `Monthly Return Archive | ${selectedEntry.year}`;
+                metricYearEl.textContent = selectedEntry.year;
+                bestMonthEl.textContent = `+${bestMonth.toFixed(1)}%`;
+                averageMonthEl.textContent = `+${averageMonth.toFixed(2)}%`;
+                positiveMonthsEl.textContent = `${positiveMonths} / ${closedMonths.length}`;
+                drawdownEl.textContent = `${weakestMonth > 0 ? '+' : ''}${weakestMonth.toFixed(1)}%`;
+                drawdownEl.className = `${weakestMonth < 0 ? 'text-danger' : 'text-white'} font-mono font-bold text-lg`;
+
+                perfChart.updateOptions({
+                    xaxis: {
+                        categories: monthLabels
+                    }
+                });
+                perfChart.updateSeries([{
+                    name: `${selectedEntry.year} Monthly Return`,
+                    data: selectedEntry.months
+                }]);
+
+                buildHeatmap(selectedEntry);
+
+                document.querySelectorAll('.year-chip').forEach((button) => {
+                    button.classList.toggle('active', button.dataset.year === selectedEntry.year);
+                });
+            };
+
+            selectorContainer?.addEventListener('click', (event) => {
+                const button = event.target.closest('.year-chip');
+                if (!button) return;
+                updateSelectedYear(button.dataset.year);
+            });
+
+            updateSelectedYear(defaultYear);
+        }
+
+        // --- 2. 3D Trading Animation Logic ---
+        const container = document.getElementById('tradingBgContainer');
+        if(container && typeof THREE !== 'undefined') {
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x040806, 0.005);
+            
+            const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 50, 120);
+            camera.lookAt(0, -20, 0);
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            // Liquidity Grid
+            const grid = new THREE.GridHelper(500, 40, 0x3FFF8B, 0x059669);
+            grid.material.opacity = 0.12;
+            grid.material.transparent = true;
+            grid.position.y = -30;
+            group.add(grid);
+
+            // Institutional Columns (Candlesticks)
+            const boxGeo = new THREE.BoxGeometry(3, 1, 3);
+            const green = new THREE.MeshBasicMaterial({ color: 0x3FFF8B, transparent: true, opacity: 0.7 });
+            const red = new THREE.MeshBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.7 });
+            
+            const bars = [];
+            for (let i = 0; i < 150; i++) {
+                const isBull = Math.random() > 0.45;
+                const bar = new THREE.Mesh(boxGeo, isBull ? green : red);
+                const height = Math.random() * 40 + 5;
+                bar.scale.y = height;
+                bar.position.set((Math.random() - 0.5) * 300, -30 + (height/2), (Math.random() - 0.5) * 250);
+                group.add(bar);
+                bars.push({ mesh: bar, h: height, offset: Math.random() * 10 });
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                group.rotation.y += 0.001;
+                const time = Date.now() * 0.001;
+                
+                bars.forEach(b => {
+                    b.mesh.scale.y = b.h + Math.sin(time + b.offset) * 4;
+                });
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // --- 3. Interaction Observers ---
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal');
+                    entry.target.style.opacity = '1';
+                    entry.target.style.animation = 'slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+    });
+</script>
+
+</body>
+</html>
